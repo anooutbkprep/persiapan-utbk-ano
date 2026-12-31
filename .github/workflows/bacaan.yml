@@ -14,7 +14,7 @@ jobs:
         with: { node-version: 22 }
       - run: node scripts/baca.mjs
         env:
-          ENRAI_API_KEY: ${{ secrets.ENRAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - run: |
           git config user.name "${{ github.repository_owner }}"
           git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"

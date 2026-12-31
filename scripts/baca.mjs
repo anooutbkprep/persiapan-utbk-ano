@@ -33,12 +33,18 @@ async function tanya(prompt) {
   const r = await fetch('https://enrai.web.id/v1/chat/completions', {
     method: 'POST',
     headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: 'DeepSeek V4.1 Flash', max_tokens: 8000, stream: false, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: 'DeepSeek V4.1 Flash', max_tokens: 20000, stream: false, messages: [{ role: 'user', content: prompt }] }),
   });
-  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
-  const t = (await r.json()).choices?.[0]?.message?.content ?? '';
-  return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-}
+  const mentah = await r.text();
+  if (!r.ok) throw new Error(r.status + ' ' + mentah.slice(0, 500));
+  try {
+    const t = JSON.parse(mentah).choices[0].message.content;
+    return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+  } catch (e) {
+    console.log('BALASAN SERVER:', mentah.slice(0, 800), '... AKHIR:', mentah.slice(-500));
+    throw e;
+  }
+} 
 
 async function buat(judul, lang) {
   const bahasa = lang === 'id' ? 'bahasa Indonesia (Literasi Bahasa Indonesia UTBK)' : `bahasa Inggris level CEFR ${LEVEL} (${GAYA}), jangan melebihi level itu`;

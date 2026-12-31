@@ -34,7 +34,7 @@ async function tanya(prompt) {
     const r = await fetch('https://enrai.web.id/v1/chat/completions', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: 'DeepSeek V4.1 Flash', max_tokens: 4096, stream: false, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: 'GLM 5.2', max_tokens: 4096, stream: false, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: prompt }] }),
     });
     const mentah = await r.text();
     if (r.status === 429 && n < 4) { await new Promise((ok) => setTimeout(ok, 30000)); continue; }

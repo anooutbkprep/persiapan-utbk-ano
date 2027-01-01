@@ -1,7 +1,7 @@
 name: Bacaan harian
 on:
   schedule:
-    - cron: '20 23 * * *'   # 06.20 WIB (GitHub pakai UTC)
+    - cron: '0 15 * * *'   # 22.00 WIB (GitHub pakai UTC)
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,11 +18,15 @@ jobs:
       - run: node scripts/kamus.mjs
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      - name: Tunggu jam 06.40 WIB
+      - name: Tunggu jam 00.00 WIB
         if: github.event_name == 'schedule'
         run: |
-          sisa=$(( $(TZ=Asia/Jakarta date -d '06:40' +%s) - $(date +%s) ))
-          if [ $sisa -gt 0 ]; then sleep $sisa; fi
+          export TZ=Asia/Jakarta
+          # kalau jadwal telat sampai lewat tengah malam, langsung lanjut
+          if [ $(date +%H) -ge 12 ]; then
+            besok=$(date -d tomorrow +%F)
+            sleep $(( $(date -d "$besok 00:00" +%s) - $(date +%s) ))
+          fi
       - run: |
           git config user.name "${{ github.repository_owner }}"
           git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"

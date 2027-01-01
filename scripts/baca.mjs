@@ -29,6 +29,23 @@ async function isi(judul) {
   return Object.values(j.query.pages)[0].extract.slice(0, 14000);
 }
 
+function bacaJSON(t) {
+  let out = '', dalam = false, d = 0;
+  for (let i = t.indexOf('{'); i >= 0 && i < t.length; i++) {
+    let c = t[i];
+    if (dalam) {
+      if (c === '\\') { out += c + (t[++i] ?? ''); continue; }
+      if (c === '"') dalam = false;
+      else if (c < ' ') c = JSON.stringify(c).slice(1, -1);
+    } else if (c === '"') dalam = true;
+    else if (c === '{' || c === '[') d++;
+    else if (c === '}' || c === ']') d--;
+    out += c;
+    if (!dalam && d === 0) return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
+  }
+  throw new Error('JSON tidak lengkap');
+}
+
 async function tanya(prompt) {
   for (let n = 1; ; n++) {
     const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -42,12 +59,13 @@ async function tanya(prompt) {
     const c = JSON.parse(mentah).choices[0];
     const t = c.message.content || '';
     try {
-      return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-    } catch {
-      throw new Error('Balasan bukan JSON utuh (finish_reason: ' + c.finish_reason + ') ' + t.slice(-200));
+      return bacaJSON(t);
+    } catch (e) {
+      if (n < 4) { console.log('JSON rusak, ulangi permintaan', n); continue; }
+      throw new Error('Balasan bukan JSON (finish_reason: ' + c.finish_reason + ') ' + e.message + ' ' + t.slice(-200));
     }
   }
-}
+} 
 
 const hitung = (t) => (t || '').split(/\s+/).filter(Boolean).length;
 

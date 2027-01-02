@@ -197,13 +197,13 @@ const IC=['M3 11l9-8 9 8v10H3z','M12 8v5l3 2M9 2h6M12 21a8 8 0 100-16 8 8 0 000 
 nv.innerHTML=''+['Beranda','Timer','Jadwal','Progres'].map((n,i)=>`<button data-t="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[i]}"/></svg>${n}</button>`).join('');
 const top_=document.getElementById('top');addEventListener('scroll',()=>top_.classList.toggle('on',scrollY>56),{passive:true});
 const EASE=G.std;
-function enter(e,x=0,delay=0,y=10){e&&e.animate([{opacity:0,transform:calm.matches?'none':`translate(${x}px,${y}px) scale(.98)`},{opacity:1,transform:'none'}],{duration:calm.matches?180:360,delay,easing:EASE,fill:'backwards'})}
+function enter(e,x=0,delay=0,y=10,ms=360,ease=EASE){e&&e.animate([{opacity:0,transform:calm.matches?'none':`translate(${x}px,${y}px) scale(.98)`},{opacity:1,transform:'none'}],{duration:calm.matches?180:ms,delay,easing:ease,fill:'backwards'})}
 const pop=(e,from=.7)=>e&&!calm.matches&&e.animate([{transform:`scale(${from})`},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],{duration:320,easing:G.std});
 function draw(dir){m.innerHTML=V[tab]();waves(dir!==undefined);bar();top_.textContent=['Timer','Jadwal','Akun','Berkas','Cari'][tab];
 nv.querySelectorAll('button').forEach((b,i)=>{i=+b.dataset.t;b.classList.toggle('on',i==tab);i==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
 sb.classList.toggle('on',tab==4);
 if(dir===undefined)return;
-[...m.children].forEach((e,i)=>enter(e,dir*18,calm.matches?0:Math.min(i,6)*40));
+[...m.children].forEach((e,i)=>enter(e,dir*18,calm.matches?0:Math.min(i,6)*45,6,520,'cubic-bezier(.33,0,.2,1)'));
 m.querySelectorAll('.hero .a,.tm .a').forEach(a=>!calm.matches&&a.animate([{strokeDasharray:'0 100'},{strokeDasharray:a.getAttribute('stroke-dasharray')}],{duration:700,delay:120,easing:EASE,fill:'backwards'}));
 }
 function waves(anim){m.querySelectorAll('progress').forEach(p=>{const w=document.createElement('span'),i=document.createElement('i'),v=Math.min(100,p.value/p.max*100)||0;w.className='w';w.setAttribute('role','progressbar');w.setAttribute('aria-valuenow',Math.round(v));i.style.width=v+'%';w.append(i);p.replaceWith(w);
@@ -493,10 +493,10 @@ const range=x=>x[0]==x[1]?sh(x[0]):sh(x[0])+' – '+sh(x[1]);
 const item=x=>{const a=diff(x[0]),b=diff(x[1]);return`<div><span>${x[2]}<small>${x[3]} · ${range(x)}</small></span><em>${a>0?a+' hari lagi':b>=0?'Berlangsung':'Selesai'}</em></div>`};
 const next=n=>TL.filter(x=>diff(x[1])>=0).slice(0,n);
 const onDay=(x,k)=>k==x[0]||k==x[1]||(k>x[0]&&k<x[1]&&(Date.parse(x[1])-Date.parse(x[0]))/864e5<=14);
-const jad=V[1];V[1]=()=>{let h=jad();const on=TL.filter(x=>onDay(x,sel)),ev=s.ev.filter(x=>x.d==sel&&x.k!='TODO'),td=s.ev.filter(x=>x.d==sel&&x.k=='TODO');
-if(on.length||ev.length||td.length)h=h.replace(/<h2>[^<]*<\/h2><div class="c"><div class="r">Belum ada jadwal<\/div><\/div>/,'');
-if(td.length)h+=`<div class="t" style="--s:#2d669f"><h2><em></em>To-do · ${nice(sel)}</h2><div class="c">${td.map(x=>{const k='td'+x.id,on=s.done[k];return`<div class="r" data-ev="${x.id}"><button class="k ${on?'on':''}" data-k="${k}" aria-label="Tandai selesai" aria-pressed="${!!on}">${on?'✓':''}</button><span>${String(x.t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</span>${x.u?`<a href="${x.u.replace(/"/g,'%22')}" target="_blank" rel="noopener">Tonton</a>`:''}</div>`}).join('')}</div></div>`;
-const rows=on.map(x=>`<div><span>${x[2]}<small>${x[3]} · ${range(x)}</small></span></div>`).join('')+ev.map(x=>`<div data-ev="${x.id}"><span>${E(x.t)}<small>${{MATERI:'Materi',SNBP:'SNBP',UTBK:'UTBK',AKUN:'Akun SNPMB'}[x.k]||'Acaraku'}</small>${x.u?`<small><a href="${E(x.u)}" target="_blank" rel="noopener">Buka link</a></small>`:''}</span></div>`).join('');
+const jad=V[1];V[1]=()=>{let h=jad();const on=TL.filter(x=>onDay(x,sel)),td=s.ev.filter(x=>x.d==sel);
+if(on.length||td.length)h=h.replace(/<h2>[^<]*<\/h2><div class="c"><div class="r">Belum ada jadwal<\/div><\/div>/,'');
+if(td.length)h+=`<div class="t" style="--s:#2d669f"><h2><em></em>To-do · ${nice(sel)}</h2><div class="c">${td.map(x=>{const k='td'+x.id,on=s.done[k];return`<div class="r" data-ev="${x.id}"><button class="k ${on?'on':''}" data-k="${k}" aria-label="Tandai selesai" aria-pressed="${!!on}">${on?'✓':''}</button><span>${String(x.t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}${x.k&&x.k!='TODO'?`<small style="display:block">${{MATERI:'Materi',SNBP:'SNBP',UTBK:'UTBK',AKUN:'Akun SNPMB'}[x.k]||'Acaraku'}</small>`:''}</span>${x.u?`<a href="${x.u.replace(/"/g,'%22')}" target="_blank" rel="noopener">Tonton</a>`:''}</div>`}).join('')}</div></div>`;
+const rows=on.map(x=>`<div><span>${x[2]}<small>${x[3]} · ${range(x)}</small></span></div>`).join('');
 return h+`${rows?`<div class="ag">${rows}</div>`:''}
 <div class="fx2"><input id="evt" maxlength="60" placeholder="Materi atau acara baru" aria-label="Judul"><input id="evu" type="url" placeholder="Link (opsional, https://…)" aria-label="Link"><button class="p" data-eva="1">+ Tambah ke ${sh(sel)}</button></div>`};
 const SUBS=['PU','PPU','PBM','PK','PM','LBI','LBE'];
@@ -2297,27 +2297,27 @@ addEventListener('keydown',e=>{if(e.key=='Escape')document.getElementById('wr')?
 draw()})();
 </script>
 <style>
-html body #m .pn input.tdc{width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:0 12px 0 0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:#2d669f}
 html body #m .pn .pb h2+.c:has(+.ag){display:none}
-html body #m .pn .ag>div.done>span{text-decoration:line-through;opacity:.6}
 html body #m .pn .ag>div>span{flex:1;min-width:0}
 </style>
 <script>
-(()=>{/* jadwal yang ditambah lewat tombol + jadi to-do: tinggal dicentang */
-const prev=draw;draw=x=>{prev(x);m.querySelectorAll('.pn .ag>[data-ev]').forEach(row=>{if(row.querySelector('.tdc,.k'))return;const v=s.ev.find(e=>e.id==row.dataset.ev);if(!v)return;row.classList.toggle('done',!!v.ok);row.insertAdjacentHTML('afterbegin',`<input type="checkbox" class="tdc" data-tdc="${v.id}" aria-label="Tandai selesai" ${v.ok?'checked':''}>`)})};
-addEventListener('change',e=>{const id=e.target.dataset?.tdc;if(id!=null){const v=s.ev.find(x=>x.id==id);if(v){v.ok=e.target.checked;save();draw()}}},true);
+(()=>{/* centang lama (v.ok) dipindah ke centang to-do */
+s.ev.forEach(v=>{if(v.ok){s.done['td'+v.id]??=today();delete v.ok}});
 /* catat topik soal yang dikerjakan hari ini (latsol + reading) */
 const cek=()=>{const o={};Object.entries(s.fm||{}).forEach(([k,v])=>o['m:'+k]=Object.values(v.q||{}).filter(q=>q.n||q.t||q.u).length);Object.entries(s.rd?.done||{}).forEach(([k,v])=>o['r:'+k]=v+1);return o};
 let lama=cek();setInterval(()=>{const b=cek();let ubah=false;for(const k in b)if(b[k]>(lama[k]||0)){s.soal??={};const h=s.soal[today()]??=[];if(!h.includes(k)){h.push(k);ubah=true}}lama=b;if(ubah)save()},2000);
 draw()})();
 </script>
 <script id="tekan-jadwal">
-(()=>{let tm=0,x=0,y=0,telan=false;const tutup=()=>document.getElementById('cm')?.remove();
+(()=>{let tm=0,x=0,y=0,telan=false;const tutup=()=>lepasMenu(document.getElementById('cm'));
+const gerak=(e,f,o)=>matchMedia('(prefers-reduced-motion:reduce)').matches?null:e.animate(f,{duration:320,easing:G.std,fill:'backwards',...o});
+const lepasMenu=el=>{if(!el)return;el.id='';el.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none';const v=el.querySelector('.veil'),a=gerak(el.firstChild,[{transform:'none',opacity:1},{transform:'scale(.7)',opacity:0}],{duration:180,easing:G.keluar,fill:'forwards'});if(!a)return el.remove();v.style.cssText+=';position:absolute;inset:0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:#1b1e2159';gerak(v,[{opacity:1},{opacity:0}],{duration:180,easing:'linear',fill:'forwards'});a.onfinish=()=>el.remove()};
 const buka=row=>{const v=s.ev.find(e=>e.id==row.dataset.ev);if(!v)return;telan=true;navigator.vibrate?.(18);tutup();
 const mn=document.createElement('div');mn.id='cm';mn.innerHTML='<div role="menu" aria-label="Opsi"><button data-a="edit">Edit</button><button data-a="del">Hapus</button></div>';document.body.append(mn);
 const box=mn.firstChild,r=row.getBoundingClientRect(),h=box.offsetHeight,bawah=r.bottom+6+h<=innerHeight-12,c=Math.min(24,r.height/2),l=r.left,t=r.top,w=r.width,g=r.height;
 box.style.cssText=`left:${Math.max(12,r.right-box.offsetWidth)}px;top:${bawah?r.bottom+6:r.top-6-h}px`;
-const veil=document.createElement('i');veil.className='veil';veil.style.clipPath=`path(evenodd,"M0 0H${innerWidth}V${innerHeight}H0Z M${l+c} ${t}H${l+w-c}A${c} ${c} 0 0 1 ${l+w} ${t+c}V${t+g-c}A${c} ${c} 0 0 1 ${l+w-c} ${t+g}H${l+c}A${c} ${c} 0 0 1 ${l} ${t+g-c}V${t+c}A${c} ${c} 0 0 1 ${l+c} ${t}Z")`;mn.append(veil);
+const veil=document.createElement('i');veil.className='veil';veil.style.clipPath=`path(evenodd,"M0 0H${innerWidth}V${innerHeight}H0Z M${l+c} ${t}H${l+w-c}A${c} ${c} 0 0 1 ${l+w} ${t+c}V${t+g-c}A${c} ${c} 0 0 1 ${l+w-c} ${t+g}H${l+c}A${c} ${c} 0 0 1 ${l} ${t+g-c}V${t+c}A${c} ${c} 0 0 1 ${l+c} ${t}Z")`;mn.append(veil);box.style.transformOrigin=bawah?'top right':'bottom right';
+gerak(veil,[{opacity:0},{opacity:1}],{duration:260});gerak(box,[{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}]);[...box.children].forEach((b,i)=>gerak(b,[{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}],{delay:40+i*30}));gerak(row,[{scale:.93},{scale:1}]);
 const lahir=Date.now();mn.onclick=e=>{e.stopPropagation();if(Date.now()-lahir<350)return;const a=e.target.closest('button')?.dataset.a;tutup();
 if(a=='edit')window.ubahEv(v);if(a=='del'){s.ev=s.ev.filter(e=>e!=v);delete s.done['td'+v.id];save();draw()}}};
 addEventListener('pointerdown',e=>{telan=false;clearTimeout(tm);const row=e.target.closest('.pn [data-ev]');if(!row||e.target.closest('a,input'))return;x=e.clientX;y=e.clientY;tm=setTimeout(()=>buka(row),500)},true);
@@ -2585,7 +2585,7 @@ draw()})();
 #nv button{flex:1 1 0;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;padding:0;background:none;color:#1d2228;font:600 11px Poppins,system-ui,sans-serif;transition:color .2s ease-out;-webkit-tap-highlight-color:transparent}
 #nv button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nv button.on{color:#1f5f99}
-#nv #pl2{position:absolute;top:5px;bottom:5px;border-radius:99px;background:#0000001a;pointer-events:none;z-index:0;transition:left .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),top .2s ease-out,bottom .2s ease-out,padding .2s ease-out,margin .2s ease-out,background-color .2s ease-out}
+#nv #pl2{position:absolute;top:5px;bottom:5px;border-radius:99px;background:#0000001a;left:0;pointer-events:none;z-index:0;transition:translate .48s cubic-bezier(.4,0,.2,1),width .48s cubic-bezier(.4,0,.2,1),top .2s ease-out,bottom .2s ease-out,padding .2s ease-out,margin .2s ease-out,background-color .2s ease-out}
 #nv #pl2.seret{transition-property:top,bottom,padding,margin,background-color}
 @media(prefers-reduced-motion:reduce){#nv #pl2{transition:none}}
 
@@ -3613,10 +3613,10 @@ g.putImageData(d,0,0);const f=document.querySelector('#'+id+' feImage');f.setAtt
 new ResizeObserver(()=>{const w=nv.offsetWidth,h=nv.offsetHeight;if(!w||!h)return;peta('vitro',w,h);peta('lensa',Math.round((w-10)/nv.querySelectorAll('button').length)+16,h+12)}).observe(nv);
 const pl=document.createElement('span');pl.id='pl2';nv.prepend(pl);
 let seret=false,x0=null,lepas=0,mauTimer=0;
-const pil=()=>{if(seret)return;const a=Date.now()<mauTimer||document.body.classList.contains('tm0')?tm:[...nv.querySelectorAll('button')].find(b=>b!=tm&&b.classList.contains('on'));if(!a)return;const l=a.offsetLeft+'px',w=a.offsetWidth+'px';if(pl.style.left!=l)pl.style.left=l;if(pl.style.width!=w)pl.style.width=w;
+const pil=()=>{if(seret)return;const a=Date.now()<mauTimer||document.body.classList.contains('tm0')?tm:[...nv.querySelectorAll('button')].find(b=>b!=tm&&b.classList.contains('on'));if(!a)return;const l=a.offsetLeft+'px',w=a.offsetWidth+'px';if(pl.style.translate!=l)pl.style.translate=l;if(pl.style.width!=w)pl.style.width=w;
 if(a==tm){home.classList.remove('on');home.removeAttribute('aria-current');tm.classList.add('on')}else tm.classList.remove('on')};
 nv.addEventListener('pointerdown',e=>{x0=e.clientX;clearTimeout(lepas)});
-nv.addEventListener('pointermove',e=>{if(x0===null)return;if(!seret&&Math.abs(e.clientX-x0)<8)return;seret=true;const r=nv.getBoundingClientRect(),w=parseFloat(pl.style.width);pl.style.left=Math.max(3,Math.min(r.width-w-3,e.clientX-r.left-w/2))+'px'});
+nv.addEventListener('pointermove',e=>{if(x0===null)return;if(!seret&&Math.abs(e.clientX-x0)<8)return;seret=true;const r=nv.getBoundingClientRect(),w=parseFloat(pl.style.width);pl.style.translate=Math.max(3,Math.min(r.width-w-3,e.clientX-r.left-w/2))+'px'});
 const usai=e=>{if(x0===null)return;x0=null;if(seret){seret=false;pl.classList.remove('seret');const b=[...nv.querySelectorAll('button')].find(b=>e.clientX<b.getBoundingClientRect().right)||nv.lastElementChild;if(e.type=='pointerup')b.click();requestAnimationFrame(pil)}lepas=setTimeout(()=>pl.classList.remove('lensa'),260)};
 addEventListener('pointerup',usai,true);addEventListener('pointercancel',usai,true);
 const tutup=()=>{if(!document.body.classList.contains('tm0'))return;const k=[...document.querySelectorAll('button')].find(x=>x.offsetParent!==null||x.getClientRects().length?/kembali/i.test(x.getAttribute('aria-label')||'')&&!x.closest('dialog'):false);k?.click()};
